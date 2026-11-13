@@ -5,7 +5,8 @@ import VerifyLogin from "../middlewares/verifyLogin.ts";
 import verifyOrigem from "../middlewares/verifyOrigem.ts";
 import verifyMestreDaCampanha from "../middlewares/verifyMestreDaCampanha.ts";
 import verifyMembroCampanha from "../middlewares/verifyMembroDaCampanha.ts";
-
+import { success } from "zod";
+import { id } from "zod/locales";
 const Router = express.Router();
 
 //Campanhas
@@ -43,6 +44,20 @@ Router.post("/campanha/create/", async (req: Request, res: Response) => {
     });
   }
 });
+
+Router.get("/campanha/:campanhaId", async (req: Request, res: Response) => {
+  const { campanhaId } = req.params;
+  try {
+    const campanhaFind = await prisma.campanha.findUnique({
+      where: { id: Number(campanhaId) }
+    })
+    return res.status(200).json({ message: "Campanha encontrada com sucesso", campanhaFind })
+
+  } catch (err) {
+    console.log(err)
+    res.status(400).json({ Error: err, ErrorMessage: "Erro ao procurar campanha tente novamente mais tarde." })
+  }
+})
 
 Router.get(
   "/campanha/listMestre/:playerMestreId",
@@ -86,28 +101,24 @@ Router.get("/campanha/list/:id", async (req: Request, res: Response) => {
   }
 });
 
-Router.delete(
-  "/campanha/delete/:id",
-  verifyOrigem,
-  async (req: Request, res: Response) => {
-    try {
-      const { id } = req.params;
-      const campanhaDeletada = await prisma.campanha.delete({
-        where: {
-          id: Number(id),
-        },
-      });
-      return res
-        .status(200)
-        .json({ Sucesso: "Deletado com sucesso", campanhaDeletada });
-    } catch (err) {
-      console.log(err);
-      return res
-        .status(400)
-        .json({ Erro: err, ErroMessage: "Erro ao deletar campanha" });
-    }
-  },
-);
+Router.delete("/campanha/delete/:id", async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    const campanhaDeletada = await prisma.campanha.delete({
+      where: {
+        id: Number(id),
+      },
+    });
+    return res
+      .status(200)
+      .json({ Sucesso: "Deletado com sucesso", campanhaDeletada });
+  } catch (err) {
+    console.log(err);
+    return res
+      .status(400)
+      .json({ Erro: err, ErroMessage: "Erro ao deletar campanha" });
+  }
+});
 
 Router.post(
   "/campanha/find/:chaveLink",
@@ -123,18 +134,20 @@ Router.post(
       });
 
       if (!campanhaFinded)
-        return res
-          .status(400)
-          .json({ ErroMessage: "Erro fiquei com preguica" });
+        return res.status(400).json({
+          ErroMessage:
+            "Erro campanha nao encontrada, tente novamente mais tarde.",
+        });
 
       const campanha = await prisma.campanha.update({
         where: { id: campanhaFinded.id },
         data: { players: { connect: { id: userId } } },
       });
+
       console.log(campanha);
       return res
         .status(200)
-        .json({ Sucesso: "Inscrito na campanha cm sucesso", campanhaFinded });
+        .json({ Sucesso: "Inscrito na campanha com sucesso", campanhaFinded });
     } catch (err) {
       console.log(err);
       return res.status(400).json({ Erro: err, ErroMessage: "Erro " });
@@ -171,9 +184,9 @@ Router.delete(
           players: { disconnect: { id: Number(playerId) } },
         },
       });
-      return res.status(200).json({ Sucess: "Removido com sucesso" });
+      return res.status(200).json({ Sucess: "Removido com sucesso", players });
     } catch (err) {
-      console.log("err", err)
+      console.log("err", err);
       return res.status(400).json({ Erro: err });
     }
   },
@@ -194,7 +207,7 @@ Router.delete(
       });
       return res.status(200).json({ Sucess: "Removido com sucesso", players });
     } catch (err) {
-      console.log(err)
+      console.log(err);
       return res.status(400).json({ Erro: err });
     }
   },
@@ -222,11 +235,24 @@ Router.post(
   async (req: Request, res: Response) => {
     const { campanhaId, fichaId } = req.params;
     try {
-      const campanhaFicha = await prisma.campanha.update({
-        where: { id: Number(campanhaId) },
-        data: { fichasTormenta: { connect: { id: Number(fichaId) } } },
+      const campanhaEncontrada = await prisma.campanha.findFirst({
+        where: {
+          fichasTormenta: {
+            some: { id: Number(fichaId) },
+          },
+        },
       });
-      console.log(campanhaFicha);
+
+      if (campanhaEncontrada) {
+        res.status(400).json({ Error: "Esta ficha ja esta em uma campanha" });
+      }
+
+      const campanhaFicha = await prisma.fichaTormenta20.update({
+        where: { id: Number(fichaId) },
+        data: {
+          campanha: { connect: { id: Number(campanhaId) } },
+        },
+      });
       res
         .status(200)
         .json({ Sucess: "Ficha adicionada com sucess", campanhaFicha });
@@ -238,6 +264,32 @@ Router.post(
     }
   },
 );
+
+Router.get("/ficha/exists/:fichaId", async (req: Request, res: Response) => {
+  const { fichaId } = req.params;
+  try {
+    const ficha = await prisma.fichaTormenta20.findUnique({
+      where: { id: Number(fichaId) },
+      select: { id: true },
+    });
+
+    if (ficha)
+      res
+        .status(200)
+        .json({ success: true, message: "Ficha econtrada com sucesso." });
+    else
+      res.status(404).json({
+        ErrorMessage: "Ficha nao encontrada, tente novamente mais tarde.",
+        ficha,
+      });
+  } catch (err) {
+    console.log(err);
+    res.status(400).json({
+      Err: err,
+      ErrorMessage: "Erro ao tentar encontra ficha, tente novamente mais tarde",
+    });
+  }
+});
 
 Router.delete(
   "/ficha/remove/:campanhaId/:fichaId",

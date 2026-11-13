@@ -16,6 +16,10 @@ import userLogin from "./route.login.ts";
 
 const Router = express.Router();
 
+Router.get("/ola", (req: Request, res: Response) => {
+  res.json({ ola: "teste" })
+})
+
 Router.use(userRoutes);
 Router.use(personagemRoutes);
 Router.use(armaRoutes);

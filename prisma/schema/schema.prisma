@@ -58,9 +58,10 @@ model FichaTormenta20 {
   magias      Magia[]
   habilidades Habilidade[]
   pericias    Pericia[]
-  campanha    Campanha[]
   historico   Historico[]
-  campanhaId  Int?
+
+  campanhaId Int?
+  campanha   Campanha? @relation(fields: [campanhaId], references: [id])
 }
 
 model Defesa {

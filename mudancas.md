@@ -37,8 +37,12 @@ nos podemos so utilizar o sistema geral de fichas.
 
 
 ## Lista de tarefas
-- [ ] Criar um schema de fichas gerais, vai ser o primereiro que vamos fazer.
-- [ ] Melhorar o sistema de criaçao de fichas para criar melhor, e nao ter que usar 1MI de rotas diferentes para cada sistema.
-- [ ] Metodo de crud de fichas pelo nome separado pelo nome dos sistemas.
+
+- [x] Criar um schema de fichas gerais, vai ser o primereiro que vamos fazer.
+- [x] Melhorar o sistema de criaçao de fichas para criar melhor, e nao ter que usar 1MI de rotas diferentes para cada sistema.
+- [x] Metodo de crud de fichas pelo nome separado pelo nome dos sistemas.
 - [ ] Dar um jeito de verificar na criaçao se os itens estao minimos estao corretos para cada sistema.
+- [ ]  Melhorar os middlewares, para rotas especificas.
+- [ ]  E Alem disso melhorar o socket.IO.
+    - [ ]  
 

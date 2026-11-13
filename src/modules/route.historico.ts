@@ -15,7 +15,6 @@ Router.post(
           value,
         },
       });
-      console.log("Sucesso");
       return res
         .status(200)
         .json({ Sucess: "Historico adicionado com sucesso", historico });
@@ -40,7 +39,6 @@ Router.put("/historico/update/:id", async (req: Request, res: Response) => {
         value,
       },
     });
-    console.log("Sucesso");
     return res
       .status(200)
       .json({ Sucess: "Historico atualizado com sucesso", historico });
@@ -58,7 +56,6 @@ Router.get("/historico/list/:fichaId", async (req: Request, res: Response) => {
     const historico = await prisma.historico.findMany({
       where: { fichaId: Number(fichaId) },
     });
-    console.log("Sucesso");
     return res
       .status(200)
       .json({ Sucess: "Historico listado com sucesso", historico });
