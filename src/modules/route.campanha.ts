@@ -1,12 +1,9 @@
 import express, { type Request, type Response } from "express";
 import { prisma } from "../prisma.ts";
 import crypto from "crypto";
-import VerifyLogin from "../middlewares/verifyLogin.ts";
-import verifyOrigem from "../middlewares/verifyOrigem.ts";
-import verifyMestreDaCampanha from "../middlewares/verifyMestreDaCampanha.ts";
-import verifyMembroCampanha from "../middlewares/verifyMembroDaCampanha.ts";
 import { success } from "zod";
 import { id } from "zod/locales";
+import MestreOrPlayer from "../middlewares/MestreOrPlayer.ts";
 const Router = express.Router();
 
 //Campanhas
@@ -174,7 +171,7 @@ Router.get(
 
 Router.delete(
   "/campanha/mestre/remove/:playerId/:campanhaId",
-  verifyMestreDaCampanha,
+  MestreOrPlayer,
   async (req: Request, res: Response) => {
     const { playerId, campanhaId } = req.params;
     try {
@@ -194,8 +191,7 @@ Router.delete(
 
 Router.delete(
   "/campanha/remove/:playerId/:campanhaId",
-  VerifyLogin,
-  verifyMembroCampanha,
+  MestreOrPlayer,
   async (req: Request, res: Response) => {
     const { playerId, campanhaId } = req.params;
     try {
@@ -232,6 +228,7 @@ Router.get(
 
 Router.post(
   "/ficha/add/:campanhaId/:fichaId",
+  MestreOrPlayer,
   async (req: Request, res: Response) => {
     const { campanhaId, fichaId } = req.params;
     try {
@@ -293,6 +290,7 @@ Router.get("/ficha/exists/:fichaId", async (req: Request, res: Response) => {
 
 Router.delete(
   "/ficha/remove/:campanhaId/:fichaId",
+  MestreOrPlayer,
   async (req: Request, res: Response) => {
     const { campanhaId, fichaId } = req.params;
     try {

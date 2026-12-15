@@ -1,5 +1,6 @@
 import express, { type Request, type Response } from "express";
 import { prisma } from "../prisma.ts";
+import jwtValidate from "../middlewares/jwtValidate.ts";
 
 const Router = express.Router();
 
@@ -10,6 +11,7 @@ Router.get("/equipamentos/sexo", (req: Request, res: Response) => {
 
 Router.post(
   ["/equipamentos/create/Armas", "/equipamentos/create/Arma"],
+  jwtValidate,
   async (req: Request, res: Response) => {
     try {
       const {
@@ -105,6 +107,7 @@ Router.get(
 
 Router.put(
   ["/equipamentos/update/Armas/:armaId", "/equipamentos/update/Arma/:armaId"],
+  jwtValidate,
   async (req: Request, res: Response) => {
     const { armaId } = req.params;
     const id = parseInt(`${armaId}`);
@@ -158,6 +161,7 @@ Router.put(
 
 Router.delete(
   ["/equipamentos/delete/Armas/:armaId", "/equipamentos/delete/Arma/:armaId"],
+  jwtValidate,
   async (req: Request, res: Response) => {
     const { armaId } = req.params;
     const id = parseInt(`${armaId}`);

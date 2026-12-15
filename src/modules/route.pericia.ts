@@ -1,6 +1,7 @@
 import express from "express";
 import { z } from "zod";
 import { prisma } from "../prisma.ts";
+import jwtValidate from "../middlewares/jwtValidate.ts";
 import { definedData, generalBody, getSystem, integer, positiveId, resourceHandler, text } from "./resource.helpers.ts";
 
 const Router = express.Router();
@@ -8,7 +9,7 @@ const fields = z.object({ nome: text, atributo: text, treino: integer, outros: i
 const tormenta = fields.extend({ metadeDoNivel: integer, fichaId: positiveId });
 const geral = fields.extend({ fichaGeralId: positiveId });
 
-Router.post(["/pericias/create", "/pericias/create/:sistema"], resourceHandler(async (req, res) => {
+Router.post(["/pericias/create", "/pericias/create/:sistema"], jwtValidate, resourceHandler(async (req, res) => {
   let result;
   switch (getSystem(req)) {
     case "tormenta":
@@ -21,7 +22,7 @@ Router.post(["/pericias/create", "/pericias/create/:sistema"], resourceHandler(a
   res.status(201).json({ Sucess: "Operação realizada com sucesso", pericias: result });
 }));
 
-Router.put(["/pericias/update/:periciaId", "/pericias/update/:periciaId/:sistema"], resourceHandler(async (req, res) => {
+Router.put(["/pericias/update/:periciaId", "/pericias/update/:periciaId/:sistema"], jwtValidate, resourceHandler(async (req, res) => {
   const id = positiveId.parse(req.params.periciaId);
   let result;
   switch (getSystem(req)) {

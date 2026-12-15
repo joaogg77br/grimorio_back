@@ -1,14 +1,12 @@
 import express from "express"
-import { verificadorDeEmail } from "../middlewares/middlewaresUser.ts";
 import bcrypt from "bcrypt";
-import VerifyLogin from "../middlewares/verifyLogin.ts";
 import jwt from "jsonwebtoken";
 const segredoJWT = process.env.JWT_SECRET;
-import verifyOrigem from "../middlewares/verifyOrigem.ts";
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const Router = express.Router();
 import { prisma } from "../prisma.ts";
 import { type Request, type Response } from "express"
+import jwtValidate from "../middlewares/jwtValidate.ts";
 
 type userRegister = {
   nome: string;
@@ -18,7 +16,6 @@ type userRegister = {
 
 Router.post(
   "/create/user",
-  verificadorDeEmail,
   async (req: Request, res: Response) => {
     const { nome, emailUser, password }: userRegister = req.body;
     const secretPassword = await bcrypt.hash(password, 10);
@@ -34,16 +31,20 @@ Router.post(
 );
 
 
+// #NMDL Verificar se é mesmo O usuario que está fazendo isso com middleware
 Router.put(
   "/update/user/:id",
-  VerifyLogin,
+  jwtValidate,
   async (req: Request, res: Response) => {
+
     const userId = Number(req.params.id);
     const name = typeof req.body.name === "string" ? req.body.name.trim() : "";
     const email =
       typeof req.body.email === "string"
         ? req.body.email.trim().toLowerCase()
         : "";
+    res.locals.user;
+
 
     if (!Number.isInteger(userId) || userId <= 0) {
       return res
@@ -56,7 +57,9 @@ Router.put(
         .json({ success: false, erro: "Nome ou e-mail inválido" });
     }
 
+
     try {
+      if (userId != res.locals.id) return res.status(400).json({ ErrorMessage: "Erro:Permissão de modificação negada." })
       const authenticatedUser = await prisma.user.findUnique({
         where: { email: res.locals.authEmail },
         select: { id: true },
@@ -90,8 +93,6 @@ Router.put(
 
 Router.delete(
   "/delete/user/:id",
-  VerifyLogin,
-  verifyOrigem,
   async (req: Request, res: Response) => {
     const { id } = req.params;
 

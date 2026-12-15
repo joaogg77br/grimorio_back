@@ -7,7 +7,6 @@ import { Server, Socket } from "socket.io";
 import { prisma } from "./prisma.ts";
 const app = express();
 const server = http.createServer(app);
-const PORT = 3000;
 
 declare module "socket.io" {
   interface Socket {
@@ -30,7 +29,7 @@ io.on("connection", (socket: Socket) => {
     console.log("usuario desconectado", socket.rooms);
   });
 
-  socket.on("sala-chave", (data) => {});
+  socket.on("sala-chave", (data) => { });
 
   socket.on("entrarSala", ({ salaId }) => {
     socket.join(salaId);

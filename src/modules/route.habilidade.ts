@@ -1,6 +1,7 @@
 import express from "express";
 import { z } from "zod";
 import { prisma } from "../prisma.ts";
+import jwtValidate from "../middlewares/jwtValidate.ts";
 import { definedData, generalBody, getSystem, integer, positiveId, resourceHandler, text } from "./resource.helpers.ts";
 
 const Router = express.Router();
@@ -8,7 +9,7 @@ const fields = z.object({ nome: text, descricao: z.string() });
 const tormenta = fields.extend({ classe: text, gastoPe: integer.nullable().optional(), fichaId: positiveId });
 const geral = fields.extend({ custo: integer.nullable().optional(), fichaGeralId: positiveId });
 
-Router.post(["/habilidades/create", "/habilidades/create/:sistema"], resourceHandler(async (req, res) => {
+Router.post(["/habilidades/create", "/habilidades/create/:sistema"], jwtValidate, resourceHandler(async (req, res) => {
   let result;
   switch (getSystem(req)) {
     case "tormenta":
@@ -21,7 +22,7 @@ Router.post(["/habilidades/create", "/habilidades/create/:sistema"], resourceHan
   res.status(200).json({ Sucess: "Operação realizada com sucesso", data: result });
 }));
 
-Router.put(["/habilidades/update/:id", "/habilidades/update/:id/:sistema"], resourceHandler(async (req, res) => {
+Router.put(["/habilidades/update/:id", "/habilidades/update/:id/:sistema"], jwtValidate, resourceHandler(async (req, res) => {
   const id = positiveId.parse(req.params.id);
   let result;
   switch (getSystem(req)) {
@@ -49,7 +50,7 @@ Router.get(["/habilidades/list/:fichaId", "/habilidades/list/:fichaId/:sistema"]
   res.status(200).json({ Sucesso: "Operação realizada com sucesso", habilidades: result });
 }));
 
-Router.post(["/habilidades/delete/:id", "/habilidades/delete/:id/:sistema"], resourceHandler(async (req, res) => {
+Router.post(["/habilidades/delete/:id", "/habilidades/delete/:id/:sistema"], jwtValidate, resourceHandler(async (req, res) => {
   const id = positiveId.parse(req.params.id);
   let result;
   switch (getSystem(req)) {

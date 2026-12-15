@@ -1,10 +1,12 @@
 import express, { type Request, type Response } from "express";
 import { prisma } from "../prisma.ts";
+import jwtValidate from "../middlewares/jwtValidate.ts";
 
 const Router = express.Router();
 
 // --- PROTEÇÕES ---
 Router.post(["/equipamentos/create/Protecao", "/equipamentos/create/Protecoes"],
+  jwtValidate,
   async (req: Request, res: Response) => {
     try {
       const {
@@ -94,6 +96,7 @@ Router.get(
 
 Router.put(
   ["/equipamentos/update/Protecao/:id", "/equipamentos/update/Protecoes/:id"],
+  jwtValidate,
   async (req: Request, res: Response) => {
     const { id } = req.params;
     const protecaoId = parseInt(`${id}`);
@@ -138,6 +141,7 @@ Router.put(
 
 Router.delete(
   ["/equipamentos/delete/Protecao/:id", "/equipamentos/delete/Protecoes/:id"],
+  jwtValidate,
   async (req: Request, res: Response) => {
     const { id } = req.params;
     const protecaoId = parseInt(`${id}`);
@@ -160,6 +164,7 @@ Router.delete(
 
 Router.post(
   "/protecoes/create/:fichaId",
+  jwtValidate,
   async (req: Request, res: Response) => {
     const {
       preco,
@@ -201,6 +206,7 @@ Router.post(
 
 Router.post(
   "/protecoes/atualize/equiped/:id",
+  jwtValidate,
   async (req: Request, res: Response) => {
     const { equiped } = req.body;
     const { id } = req.params;

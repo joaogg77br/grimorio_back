@@ -2,7 +2,7 @@
 import express, { type Request, type Response } from "express";
 import sistemaRpg from "./sistemas.json" with { type: "json" };
 import { prisma } from "../prisma.ts";
-import { MinHeroStatus } from "../middlewares/MinimoPersonagem.ts";
+import jwtValidate from "../middlewares/jwtValidate.ts";
 
 const Router = express.Router();
 type Pericias = {
@@ -110,6 +110,7 @@ Router.get(
 // Personagens
 Router.post(
   "/create/personagem/:sistema",
+  jwtValidate,
   async (req: Request, res: Response) => {
     const { sistema } = req.params;
     const { jogadorId, fichaFields, pericias } = req.body;
@@ -220,7 +221,7 @@ Router.post(
 // Personagens
 Router.put(
   "/atualize/ficha/personagem/:fichaId/:sistema",
-  MinHeroStatus,
+  jwtValidate,
   async (req: Request, res: Response) => {
     const { fichaId, sistema } = req.params;
     const { content } = req.body;
@@ -260,6 +261,7 @@ Router.put(
 
 Router.delete(
   "/deleteFicha/:fichaId/:sistema",
+  jwtValidate,
   async (req: Request, res: Response) => {
     let { fichaId, sistema } = req.params;
     const fichaIDNumber: number = parseInt(`${fichaId}`);

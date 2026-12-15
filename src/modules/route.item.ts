@@ -1,11 +1,13 @@
 import express, { type Request, type Response } from "express";
 import { prisma } from "../prisma.ts";
+import jwtValidate from "../middlewares/jwtValidate.ts";
 
 const Router = express.Router();
 
 // --- ITENS (MODEL ITEM) ---
 Router.post(
   ["/equipamentos/create/Item", "/equipamentos/create/Itens"],
+  jwtValidate,
   async (req: Request, res: Response) => {
     try {
       const { fichaId, nome, peso, descricao } = req.body;
@@ -74,6 +76,7 @@ Router.get(
 
 Router.put(
   ["/equipamentos/update/Item/:id", "/equipamentos/update/Itens/:id"],
+  jwtValidate,
   async (req: Request, res: Response) => {
     const { id } = req.params;
     const { nome, peso, descricao, fichaId } = req.body;
@@ -102,6 +105,7 @@ Router.put(
 
 Router.delete(
   ["/equipamentos/delete/Item/:id", "/equipamentos/delete/Itens/:id"],
+  jwtValidate,
   async (req: Request, res: Response) => {
     const { id } = req.params;
     try {

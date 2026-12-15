@@ -1,5 +1,6 @@
 import express, { type Request, type Response } from "express";
 import { prisma } from "../prisma.ts";
+import jwtValidate from "../middlewares/jwtValidate.ts";
 
 const Router = express.Router();
 type Magias = {
@@ -14,7 +15,7 @@ type Magias = {
   circulo: string;
 };
 
-Router.post("/magias/create/", async (req: Request, res: Response) => {
+Router.post("/magias/create/", jwtValidate, async (req: Request, res: Response) => {
   const {
     nome,
     execucao,
@@ -57,6 +58,7 @@ Router.post("/magias/create/", async (req: Request, res: Response) => {
 
 Router.put(
   "/magia/update/:magiaId/:fichaId",
+  jwtValidate,
   async (req: Request, res: Response) => {
     const { magiaId, fichaId } = req.params;
     const data: Magias = req.body;
@@ -79,7 +81,7 @@ Router.put(
   },
 );
 
-Router.delete("/magias/delete/:id", async (req: Request, res: Response) => {
+Router.delete("/magias/delete/:id", jwtValidate, async (req: Request, res: Response) => {
   const { id } = req.params;
   const magiaId = parseInt(`${id}`);
 

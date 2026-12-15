@@ -1,35 +1,37 @@
 import express from "express"
-import VerifyLogin from "../middlewares/verifyLogin.ts";
 const Router = express.Router();
 import { Request, Response, NextFunction } from "express"
 import { prisma } from "../prisma.ts";
 const segredoJWT = process.env.JWT_SECRET;
 import jwt from "jsonwebtoken";
 import bcrypt from "bcrypt";
+import jwtValidate from "../middlewares/jwtValidate.ts";
 
 //loginUser
 Router.post("/login", async (req: Request, res: Response) => {
   const { email, password } = req.body;
   try {
+
     const userLogin = await prisma.user.findUnique({
       where: { email },
     });
 
     if (!userLogin)
       return res.status(400).json({
-        ErrorMessage: `Erro ao fazer login, usuario ou email nao encontrado`,
+        ErrorMessage: `Erro ao fazer login,nenhum usuário com esse email encontrado.`,
       });
 
-    const token = jwt.sign(
-      { id: userLogin.id, email: userLogin.email },
-      `${segredoJWT}`,
-      {
-        expiresIn: "100h",
-      },
-    );
     const result = await bcrypt.compare(password, userLogin.password);
 
     if (result) {
+      const token = jwt.sign(
+        { id: userLogin.id, email: userLogin.email },
+        `${segredoJWT}`,
+        {
+          expiresIn: "100h",
+        },
+      );
+
       return res.status(200).json({
         message: "Sucesso, usuario fez login com sucesso",
         loginValid: true,
@@ -46,12 +48,12 @@ Router.post("/login", async (req: Request, res: Response) => {
 });
 
 
-Router.post("/logged", VerifyLogin, async (req: Request, res: Response) => {
+Router.post("/logged", jwtValidate, async (req: Request, res: Response) => {
   const email = typeof req.body.email === "string" ? req.body.email.trim() : "";
   if (email !== res.locals.authEmail) {
     return res
       .status(401)
-      .json({ success: false, erro: "Token de acesso expirado" });
+      .json({ ErrorMessage: "Tempo expirado, faça login novamente." });
   }
 
   try {

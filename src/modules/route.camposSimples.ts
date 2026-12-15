@@ -1,12 +1,13 @@
 import express from "express";
 import { z } from "zod";
 import { prisma } from "../prisma.ts";
+import jwtValidate from "../middlewares/jwtValidate.ts";
 import { definedData, generalBody, getSystem, positiveId, resourceHandler, text } from "./resource.helpers.ts";
 
 const Router = express.Router();
 const fields = z.object({ nome: text, value: z.string(), fichaGeralId: positiveId });
 
-Router.post(["/camposSimples/create", "/camposSimples/create/:sistema"], resourceHandler(async (req, res) => {
+Router.post(["/camposSimples/create", "/camposSimples/create/:sistema"], jwtValidate, resourceHandler(async (req, res) => {
   if (getSystem(req, "geral") !== "geral") {
     res.status(400).json({ ErrorMessage: "Campos personalizados disponíveis somente no sistema geral" });
     return;
@@ -26,7 +27,7 @@ Router.get(["/camposSimples/list/:fichaId", "/camposSimples/list/:fichaId/:siste
   res.status(200).json({ Sucesso: "Campos listados com sucesso", campos });
 }));
 
-Router.put(["/camposSimples/update/:id", "/camposSimples/update/:id/:sistema"], resourceHandler(async (req, res) => {
+Router.put(["/camposSimples/update/:id", "/camposSimples/update/:id/:sistema"], jwtValidate, resourceHandler(async (req, res) => {
   if (getSystem(req, "geral") !== "geral") {
     res.status(400).json({ ErrorMessage: "Campos personalizados disponíveis somente no sistema geral" });
     return;
@@ -37,7 +38,7 @@ Router.put(["/camposSimples/update/:id", "/camposSimples/update/:id/:sistema"], 
   res.status(200).json({ Sucesso: "Campo atualizado com sucesso", data: campo });
 }));
 
-Router.delete(["/camposSimples/delete/:id", "/camposSimples/delete/:id/:sistema"], resourceHandler(async (req, res) => {
+Router.delete(["/camposSimples/delete/:id", "/camposSimples/delete/:id/:sistema"], jwtValidate, resourceHandler(async (req, res) => {
   if (getSystem(req, "geral") !== "geral") {
     res.status(400).json({ ErrorMessage: "Campos personalizados disponíveis somente no sistema geral" });
     return;

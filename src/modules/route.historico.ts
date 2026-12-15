@@ -1,10 +1,12 @@
 import express, { type Request, type Response } from "express";
 import { prisma } from "../prisma.ts";
+import jwtValidate from "../middlewares/jwtValidate.ts";
 
 const Router = express.Router();
 
 Router.post(
   "/historico/create/:fichaId",
+  jwtValidate,
   async (req: Request, res: Response) => {
     const { value } = req.body;
     const { fichaId } = req.params;
@@ -27,7 +29,7 @@ Router.post(
   },
 );
 
-Router.put("/historico/update/:id", async (req: Request, res: Response) => {
+Router.put("/historico/update/:id", jwtValidate, async (req: Request, res: Response) => {
   const { value } = req.body;
   const { id } = req.params;
   try {
@@ -69,6 +71,7 @@ Router.get("/historico/list/:fichaId", async (req: Request, res: Response) => {
 
 Router.delete(
   "/historico/delete/:historicoId",
+  jwtValidate,
   async (req: Request, res: Response) => {
     const { historicoId } = req.params;
     try {
